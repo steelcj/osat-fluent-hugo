@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# hugo — wrapper rendered from the hugo-tool template by install-hugo.py.
+# The version below is substituted at install time. Do not edit the rendered
+# copy at ~/.local/bin/hugo by hand; rerun the installer instead.
+ENV_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/hugo-tool/env"
+if [ -f "$ENV_FILE" ]; then
+  # shellcheck source=/dev/null
+  . "$ENV_FILE"
+fi
+exec "${XDG_DATA_HOME:-$HOME/.local/share}/hugo-tool/__HUGO_VERSION__/hugo" "$@"
