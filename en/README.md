@@ -1,6 +1,6 @@
 # osat-fluent-hugo
 
-Version: 0.1.0
+Version: 0.1.1
 Status: Draft
 Style Guide: style-guide--technical-documentation-for-technologists-v0.2.0
 Pattern: osat-fluent--archetype-5--self-contained-binary-v0-1-0
@@ -80,4 +80,5 @@ This software, *osat-fluent-hugo*, by **Christopher Steel**, with AI assistance 
 
 | Version | Status | Notes |
 |---------|--------|-------|
+| 0.1.1 | Draft | Hardened wrapper path check against non-text files at install location |
 | 0.1.0 | Draft | Initial release, OSAT Fluent Archetype 5 convention |
