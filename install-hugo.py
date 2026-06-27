@@ -261,6 +261,15 @@ def post_install_notes(paths: Paths) -> None:
         )
 
 
+def wrapper_matches(wrapper_path: Path, expected_content: str) -> bool:
+    if not wrapper_path.is_file():
+        return False
+    try:
+        return wrapper_path.read_text(encoding="utf-8") == expected_content
+    except (UnicodeDecodeError, OSError):
+        return False
+
+
 def main() -> None:
     if hasattr(os, "geteuid") and os.geteuid() == 0:
         fail("this script installs to the invoking user's home directory; do not run with sudo")
@@ -278,6 +287,18 @@ def main() -> None:
     if paths.wrapper.exists() and not paths.wrapper.is_file():
         fail(f"{paths.wrapper} exists but is not a regular file; inspect and remove it, then rerun")
 
+    if paths.wrapper.is_file():
+        try:
+            paths.wrapper.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            log(
+                f"WARNING: {paths.wrapper} exists but is not a text file "
+                f"(likely a binary installed by another method); "
+                f"move or remove it before continuing, e.g.: "
+                f"mv {paths.wrapper} {paths.wrapper}.bak"
+            )
+            fail("wrapper path is occupied by a non-text file; see warning above")
+
     asset_platform = detect_asset_platform()
     version = latest_version()
     log(f"latest stable version is v{version}")
@@ -289,10 +310,7 @@ def main() -> None:
     ensure_gitignore()
 
     binary_current = binary_ok(binary_path, version)
-    wrapper_current = (
-        paths.wrapper.is_file()
-        and paths.wrapper.read_text(encoding="utf-8") == wrapper_content
-    )
+    wrapper_current = wrapper_matches(paths.wrapper, wrapper_content)
 
     if binary_current and wrapper_current:
         log(f"hugo v{version} is already installed and active; nothing to do")
